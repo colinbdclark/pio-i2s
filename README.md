@@ -262,6 +262,8 @@ The script passes its other options to the harness, such as `--timeout`, which s
 
 If a test runs for more than 8 seconds, the watchdog restarts the board. If a test faults, the fault handler will restart it. In both cases, the harness will report the test's name.
 
+After running a test program, the LED will remain lit if all tests passed, and will blink if there was a failure.
+
 ### Running All tests
 
 To check the generated PIO headers, then run the host tests and the device tests:

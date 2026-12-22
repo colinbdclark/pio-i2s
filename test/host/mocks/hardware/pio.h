@@ -26,6 +26,7 @@ extern "C" {
 #define PICO_PIO_VERSION 0
 
 #define PIO_INSTRUCTION_COUNT 32u
+#define NUM_PIOS 3u
 #define NUM_PIO_STATE_MACHINES 4u
 
 #define PIO_SM0_CLKDIV_INT_LSB   _u(16)

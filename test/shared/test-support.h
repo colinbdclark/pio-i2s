@@ -15,6 +15,12 @@
 #endif
 #include "pio-i2s.h"
 
+#if NUM_PIOS > 2
+#define TEST_PIO pio2
+#else
+#define TEST_PIO pio1
+#endif
+
 #define TEST_DATA_PIN 9
 #define TEST_BCLK_PIN 10
 #define TEST_BIT_DEPTH 32
@@ -34,7 +40,7 @@ static inline struct PioI2S_Config testDefaultConfig(void) {
         .sampleRate = TEST_SAMPLE_RATE,
         .blockSize = TEST_BLOCK_SIZE,
         .dmaIRQ = TEST_DMA_IRQ,
-        .pio = pio0
+        .pio = TEST_PIO
     };
     return config;
 }

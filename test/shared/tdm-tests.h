@@ -42,7 +42,7 @@ static struct PioI2S_TDM_Config testDefaultTDMConfig(void) {
         .numSlots = kTDMNumSlots,
         .blockSize = TEST_BLOCK_SIZE,
         .dmaIRQ = TEST_DMA_IRQ,
-        .pio = pio0
+        .pio = TEST_PIO
     };
     return config;
 }
@@ -158,7 +158,7 @@ static void testTDMInitConfiguresPIOStateMachine(void) {
 }
 
 static void testTDMInitConfiguresOutputDMA(void) {
-    PIO pio = pio0;
+    PIO pio = TEST_PIO;
     dma_channel_hw_t* data;
     dma_channel_hw_t* control;
 
@@ -190,7 +190,7 @@ static void testTDMInitConfiguresOutputDMA(void) {
 }
 
 static void testTDMInitConfiguresInputDMA(void) {
-    PIO pio = pio0;
+    PIO pio = TEST_PIO;
     dma_channel_hw_t* data;
     dma_channel_hw_t* control;
 
@@ -284,7 +284,7 @@ static void testTDMInitPreloadsBitCounters(void) {
 
     testTDMInit(testDefaultTDMConfig());
 
-    TEST_ASSERT_EQUAL_UINT32(kTDMBitsPerFrame - 2, pio0->txf[g_tdm.sm]);
+    TEST_ASSERT_EQUAL_UINT32(kTDMBitsPerFrame - 2, TEST_PIO->txf[g_tdm.sm]);
     TEST_ASSERT_EQUAL_UINT(4, mockPIONumExecuted);
     for (uint i = 0; i < 4; i++) {
         TEST_ASSERT_EQUAL_HEX16(expected[i], mockPIOExecuted[i]);
@@ -293,10 +293,10 @@ static void testTDMInitPreloadsBitCounters(void) {
 
 static void testTDMStartEnablesStateMachine(void) {
     testTDMInit(testDefaultTDMConfig());
-    TEST_ASSERT_FALSE(testPioIsSMEnabled(pio0, (uint) g_tdm.sm));
+    TEST_ASSERT_FALSE(testPioIsSMEnabled(TEST_PIO, (uint) g_tdm.sm));
 
     PioI2S_TDM_start(&g_tdm);
-    TEST_ASSERT_TRUE(testPioIsSMEnabled(pio0, (uint) g_tdm.sm));
+    TEST_ASSERT_TRUE(testPioIsSMEnabled(TEST_PIO, (uint) g_tdm.sm));
 }
 
 static void initTDMWithUnsupportedRatio(void) {

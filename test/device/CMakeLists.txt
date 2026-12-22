@@ -46,11 +46,6 @@ function(add_device_test_program name tests_source)
         PICO_STDIO_USB_ENABLE_RESET_VIA_BAUD_RATE=1
     )
 
-    # Don't link pico_cyw43_arch_none. The Pico 2 W's LED is on its wireless
-    # chip, and the test harness initializes the LED before the tests run.
-    # The CYW43 driver would then load its SPI program into pio0, where the
-    # tests load the I2S and TDM programs, and would talk to the wireless chip
-    # during the tests. Without the driver, the harness leaves the LED off.
     target_link_libraries(${name}
         pico_bootsel_via_double_reset
         pico_stdlib
@@ -60,6 +55,16 @@ function(add_device_test_program name tests_source)
         hardware_pwm
         on_device_testing_pico
     )
+
+    # On a Pico 2 W, the LED is on the wireless chip, and the test harness
+    # uses the wireless driver to show results on it. The driver's SPI clock
+    # is clk_sys / (2 * CYW43_PIO_CLOCK_DIV_INT), and it changes whenever a
+    # test changes clk_sys. A divider of 4 gives 37.5 MHz when a test runs
+    # clk_sys at 300 MHz.
+    if(PICO_CYW43_SUPPORTED)
+        target_link_libraries(${name} pico_cyw43_arch_none)
+        target_compile_definitions(${name} PRIVATE CYW43_PIO_CLOCK_DIV_INT=4)
+    endif()
 
     pico_add_extra_outputs(${name})
 
