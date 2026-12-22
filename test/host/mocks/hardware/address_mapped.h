@@ -13,6 +13,7 @@ extern "C" {
 #endif
 
 typedef volatile uint32_t io_rw_32;
+typedef const volatile uint32_t io_ro_32;
 
 #ifdef __cplusplus
 }

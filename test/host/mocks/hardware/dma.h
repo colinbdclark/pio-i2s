@@ -61,6 +61,7 @@ typedef struct {
     io_rw_32 transfer_count;
     io_rw_32 ctrl_trig;
     io_rw_32 al1_ctrl;
+    io_rw_32 al2_write_addr_trig;
     io_rw_32 al3_read_addr_trig;
 } dma_channel_hw_t;
 
@@ -161,6 +162,7 @@ void dma_channel_configure(uint channel, const dma_channel_config *config,
     uint transfer_count, bool trigger);
 
 void dma_channel_start(uint channel);
+void dma_start_channel_mask(uint32_t chan_mask);
 void dma_channel_cleanup(uint channel);
 int dma_claim_unused_channel(bool required);
 void dma_channel_unclaim(uint channel);

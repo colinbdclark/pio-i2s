@@ -1,0 +1,84 @@
+/*
+Copyright 2025-6 The pio-i2s Contributors.
+Licensed under the BSD-3 License.
+*/
+
+; Full-duplex TDM with 32-bit slots, following an external main clock (MCLK).
+;
+; The programs count MCLK's edges instead of dividing the system
+; clock, so the bit clock and word select stay locked to the audio clock.
+; The state machine must run undivided, at 6 or more system clock cycles per
+; MCLK cycle.
+;
+; Pins:
+;   side-set base  bit clock
+;   set base       word select
+;   out base       data out
+;   in base        data in
+;   in base + 1    MCLK
+;
+; Framing is I2S-compatible.
+;
+; On entry, X and Y must both hold the number of bits per frame, minus two.
+
+.program PioI2S_TDM_div4
+
+; Bit clock = MCLK / 4.
+
+.side_set 1
+
+public entry_point:
+    nextBit:
+        wait 1 pin 1        side 1
+        out pins, 1         side 0
+        set pins, 1         side 0
+        wait 0 pin 1        side 0
+        wait 1 pin 1        side 0
+        wait 0 pin 1        side 0
+        wait 1 pin 1        side 0
+        wait 0 pin 1        side 1
+        in pins, 1          side 1
+        wait 1 pin 1        side 1
+        wait 0 pin 1        side 1
+        jmp x-- nextBit     side 1
+
+    ; The frame's last bit, word select is low.
+    wait 1 pin 1            side 1
+    out pins, 1             side 0
+    set pins, 0             side 0
+    wait 0 pin 1            side 0
+    wait 1 pin 1            side 0
+    wait 0 pin 1            side 0
+    wait 1 pin 1            side 0
+    wait 0 pin 1            side 1
+    in pins, 1              side 1
+    wait 1 pin 1            side 1
+    wait 0 pin 1            side 1
+    mov x, y                side 1
+
+.program PioI2S_TDM_div2
+
+; Bit clock = MCLK / 2.
+
+.side_set 1
+
+public entry_point:
+    nextBit:
+        wait 1 pin 1        side 1
+        out pins, 1         side 0
+        set pins, 1         side 0
+        wait 0 pin 1        side 0
+        wait 1 pin 1        side 0
+        wait 0 pin 1        side 1
+        in pins, 1          side 1
+        jmp x-- nextBit     side 1
+
+    ; The frame's last bit, word select is low.
+    wait 1 pin 1            side 1
+    out pins, 1             side 0
+    set pins, 0             side 0
+    wait 0 pin 1            side 0
+    wait 1 pin 1            side 0
+    wait 0 pin 1            side 1
+    in pins, 1              side 1
+    mov x, y                side 1

@@ -26,6 +26,7 @@ endif()
 
 add_library(pio-i2s-lib STATIC
     src/pio-i2s.c
+    src/pio-i2s-tdm.c
 )
 
 target_include_directories(pio-i2s-lib PUBLIC
@@ -44,7 +45,7 @@ target_link_libraries(pio-i2s-lib PUBLIC
     hardware_irq
 )
 
-set_source_files_properties(src/pio-i2s.c PROPERTIES
+set_source_files_properties(src/pio-i2s.c src/pio-i2s-tdm.c PROPERTIES
     COMPILE_OPTIONS "-Wextra;-Wpedantic")
 
 add_library(pio-i2s::lib ALIAS pio-i2s-lib)
@@ -63,6 +64,20 @@ if(PROJECT_IS_TOP_LEVEL)
     )
 
     pico_add_extra_outputs(pio-i2s)
+
+    add_executable(tdm-passthrough
+        src/example/tdm-passthrough.cpp
+    )
+
+    set_source_files_properties(src/example/tdm-passthrough.cpp PROPERTIES
+        COMPILE_OPTIONS "-Wextra;-Wpedantic")
+
+    target_link_libraries(tdm-passthrough
+        pio-i2s-lib
+        pico_bootsel_via_double_reset
+    )
+
+    pico_add_extra_outputs(tdm-passthrough)
 
     add_subdirectory(test/device)
 

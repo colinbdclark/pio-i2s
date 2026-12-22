@@ -14,7 +14,10 @@ target_include_directories(unity PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/unity)
 
 target_compile_definitions(unity PUBLIC UNITY_SUPPORT_64=1)
 
-add_library(pio_i2s STATIC ${CMAKE_CURRENT_SOURCE_DIR}/../src/pio-i2s.c)
+add_library(pio_i2s STATIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/../src/pio-i2s.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../src/pio-i2s-tdm.c
+)
 target_include_directories(pio_i2s PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/../include
     ${CMAKE_CURRENT_SOURCE_DIR}/host/mocks

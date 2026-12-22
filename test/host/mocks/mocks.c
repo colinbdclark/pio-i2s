@@ -128,6 +128,28 @@ void pio_sm_set_pins(PIO pio, uint sm, uint32_t pins) {
     (void) pins;
 }
 
+void pio_sm_set_pins_with_mask(PIO pio, uint sm, uint32_t pin_values, uint32_t pin_mask) {
+    (void) pio;
+    (void) sm;
+    (void) pin_values;
+    (void) pin_mask;
+}
+
+void pio_sm_put(PIO pio, uint sm, uint32_t data) {
+    pio->txf[sm] = data;
+}
+
+uint16_t mockPIOExecuted[MOCK_PIO_MAX_EXECUTED];
+uint mockPIONumExecuted;
+
+void pio_sm_exec(PIO pio, uint sm, uint instr) {
+    (void) pio;
+    (void) sm;
+    if (mockPIONumExecuted < MOCK_PIO_MAX_EXECUTED) {
+        mockPIOExecuted[mockPIONumExecuted++] = (uint16_t) instr;
+    }
+}
+
 uint pio_get_dreq(PIO pio, uint sm, bool is_tx) {
     // DREQ_PIO0_TX0 = 0, DREQ_PIO0_RX0 = 4, then +8 per PIO.
     uint pioIndex = pio == &pio0_hw ? 0 : pio == &pio1_hw ? 1 : 2;
@@ -189,6 +211,10 @@ void dma_channel_start(uint channel) {
     (void) channel;
 }
 
+void dma_start_channel_mask(uint32_t chan_mask) {
+    (void) chan_mask;
+}
+
 int dma_claim_unused_channel(bool required) {
     for (uint channel = 0; channel < NUM_DMA_CHANNELS; channel++) {
         if (!mockDMAChannelClaimed[channel]) {
@@ -220,6 +246,7 @@ void dma_irqn_acknowledge_channel(uint irq_index, uint channel) {
 void mockReset(void) {
     mockTime = 0;
     mockSysClockSpeed = 153600000;
+    mockPIONumExecuted = 0;
 
     for (uint i = 0; i < 3; i++) {
         MockPIOState *state = &mockPIOStates[i];

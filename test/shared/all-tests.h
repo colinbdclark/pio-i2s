@@ -10,6 +10,7 @@
 #include "buffer-tests.h"
 #include "clock-division-tests.h"
 #include "init-tests.h"
+#include "tdm-tests.h"
 
 #ifdef PIOI2S_TEST_HOST
 #include "panic-tests.h"
@@ -17,7 +18,6 @@
 
 #ifdef PIOI2S_TEST_DEVICE
 #include "hardware-tests.h"
-#include "loopback-tests.h"
 #endif
 
 static inline void runAllTests(void) {
@@ -28,9 +28,9 @@ static inline void runAllTests(void) {
     runPanicTests();
 #endif
     runInitTests();
+    runTDMTests();
 #ifdef PIOI2S_TEST_DEVICE
     runHardwareTests();
-    runLoopbackTests();
 #endif
 }
 

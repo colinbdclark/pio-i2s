@@ -8,8 +8,7 @@ set -eu
 SCRIPT_DIR=$(CDPATH= cd "$(dirname "$0")" && pwd)
 PIOASM_DIR="$SCRIPT_DIR/build/pioasm-tool"
 PIOASM="$PIOASM_DIR/pioasm"
-PIO_SOURCE="$SCRIPT_DIR/src/pio-i2s-out.pio"
-HEADER="$SCRIPT_DIR/include/pio-i2s-out.pio.h"
+PIO_PROGRAMS="pio-i2s-out pio-i2s-tdm"
 
 CHECK=false
 if [ $# -gt 0 ]; then
@@ -28,16 +27,23 @@ if [ ! -x "$PIOASM" ]; then
 fi
 
 if [ "$CHECK" = false ]; then
-    "$PIOASM" -o c-sdk "$PIO_SOURCE" "$HEADER"
+    for PROGRAM in $PIO_PROGRAMS; do
+        "$PIOASM" -o c-sdk "$SCRIPT_DIR/src/$PROGRAM.pio" \
+            "$SCRIPT_DIR/include/$PROGRAM.pio.h"
+    done
     exit 0
 fi
 
 GENERATED=$(mktemp)
 trap 'rm -f "$GENERATED"' EXIT
-"$PIOASM" -o c-sdk "$PIO_SOURCE" "$GENERATED"
 
-if ! diff -u "$HEADER" "$GENERATED"; then
-    echo "" >&2
-    echo "Error: $HEADER is out of date. Run $0 to regenerate it." >&2
-    exit 1
-fi
+for PROGRAM in $PIO_PROGRAMS; do
+    HEADER="$SCRIPT_DIR/include/$PROGRAM.pio.h"
+    "$PIOASM" -o c-sdk "$SCRIPT_DIR/src/$PROGRAM.pio" "$GENERATED"
+
+    if ! diff -u "$HEADER" "$GENERATED"; then
+        echo "" >&2
+        echo "Error: $HEADER is out of date. Run $0 to regenerate it." >&2
+        exit 1
+    fi
+done

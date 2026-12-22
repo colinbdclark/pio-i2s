@@ -61,8 +61,14 @@ extern "C" {
 #define PIO_SM0_PINCTRL_SIDESET_COUNT_LSB   _u(29)
 #define PIO_SM0_PINCTRL_OUT_COUNT_BITS      _u(0x03f00000)
 #define PIO_SM0_PINCTRL_OUT_COUNT_LSB       _u(20)
+#define PIO_SM0_PINCTRL_SET_COUNT_BITS      _u(0x1c000000)
+#define PIO_SM0_PINCTRL_SET_COUNT_LSB       _u(26)
+#define PIO_SM0_PINCTRL_IN_BASE_BITS        _u(0x000f8000)
+#define PIO_SM0_PINCTRL_IN_BASE_LSB         _u(15)
 #define PIO_SM0_PINCTRL_SIDESET_BASE_BITS   _u(0x00007c00)
 #define PIO_SM0_PINCTRL_SIDESET_BASE_LSB    _u(10)
+#define PIO_SM0_PINCTRL_SET_BASE_BITS       _u(0x000003e0)
+#define PIO_SM0_PINCTRL_SET_BASE_LSB        _u(5)
 #define PIO_SM0_PINCTRL_OUT_BASE_BITS       _u(0x0000001f)
 #define PIO_SM0_PINCTRL_OUT_BASE_LSB        _u(0)
 
@@ -103,6 +109,7 @@ typedef struct pio_sm_hw {
 typedef struct pio_hw {
     io_rw_32 ctrl;
     io_rw_32 txf[NUM_PIO_STATE_MACHINES];
+    io_ro_32 rxf[NUM_PIO_STATE_MACHINES];
     pio_sm_hw_t sm[NUM_PIO_STATE_MACHINES];
 } pio_hw_t;
 
@@ -164,6 +171,19 @@ static inline void sm_config_set_out_pins(pio_sm_config *c, uint out_base, uint 
     sm_config_set_out_pin_count(c, out_count);
 }
 
+static inline void sm_config_set_set_pins(pio_sm_config *c, uint set_base, uint set_count) {
+    c->pinctrl =
+        (c->pinctrl & ~(PIO_SM0_PINCTRL_SET_BASE_BITS | PIO_SM0_PINCTRL_SET_COUNT_BITS)) |
+        ((set_base & 31) << PIO_SM0_PINCTRL_SET_BASE_LSB) |
+        (set_count << PIO_SM0_PINCTRL_SET_COUNT_LSB);
+}
+
+static inline void sm_config_set_in_pin_base(pio_sm_config *c, uint in_base) {
+    c->pinctrl =
+        (c->pinctrl & ~PIO_SM0_PINCTRL_IN_BASE_BITS) |
+        ((in_base & 31) << PIO_SM0_PINCTRL_IN_BASE_LSB);
+}
+
 static inline void sm_config_set_sideset_pin_base(pio_sm_config *c, uint sideset_base) {
     c->pinctrl =
         (c->pinctrl & ~PIO_SM0_PINCTRL_SIDESET_BASE_BITS) |
@@ -211,12 +231,38 @@ static inline pio_sm_config pio_get_default_sm_config(void) {
     return c;
 }
 
+enum pio_src_dest {
+    pio_x = 1u,
+    pio_y = 2u,
+    pio_null = 3u,
+    pio_osr = 7u
+};
+
+static inline uint pio_encode_sideset(uint sideset_bit_count, uint value) {
+    return value << (13u - sideset_bit_count);
+}
+
+static inline uint pio_encode_out(enum pio_src_dest dest, uint count) {
+    return 0x6000u | ((uint) dest << 5u) | (count & 31u);
+}
+
+static inline uint pio_encode_pull(bool if_empty, bool block) {
+    return 0x8080u | (if_empty ? 0x40u : 0u) | (block ? 0x20u : 0u);
+}
+
+static inline uint pio_encode_mov(enum pio_src_dest dest, enum pio_src_dest src) {
+    return 0xa000u | ((uint) dest << 5u) | (uint) src;
+}
+
 int pio_add_program(PIO pio, const pio_program_t* program);
 void pio_remove_program(PIO pio, const pio_program_t* program, uint loaded_offset);
 void pio_gpio_init(PIO pio, uint pin);
 int pio_sm_init(PIO pio, uint sm, uint initial_pc, const pio_sm_config *config);
 void pio_sm_set_pindirs_with_mask(PIO pio, uint sm, uint32_t pindirs, uint32_t pin_mask);
 void pio_sm_set_pins(PIO pio, uint sm, uint32_t pins);
+void pio_sm_set_pins_with_mask(PIO pio, uint sm, uint32_t pin_values, uint32_t pin_mask);
+void pio_sm_put(PIO pio, uint sm, uint32_t data);
+void pio_sm_exec(PIO pio, uint sm, uint instr);
 uint pio_get_dreq(PIO pio, uint sm, bool is_tx);
 int pio_claim_unused_sm(PIO pio, bool required);
 void pio_sm_unclaim(PIO pio, uint sm);
@@ -234,6 +280,11 @@ static inline bool pio_sm_is_tx_fifo_empty(PIO pio, uint sm) {
     (void) sm;
     return false;
 }
+
+// The instructions executed with pio_sm_exec since the last mockReset().
+#define MOCK_PIO_MAX_EXECUTED 16u
+extern uint16_t mockPIOExecuted[MOCK_PIO_MAX_EXECUTED];
+extern uint mockPIONumExecuted;
 
 #ifdef __cplusplus
 }
