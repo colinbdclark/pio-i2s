@@ -164,7 +164,7 @@ The Docker image contains the Pi Pico cross-compilation toolchain pre-installed,
 docker build . -t pio-i2s
 ```
 
-#### Compile the Firwmware
+#### Compile the Firmware
 
 ```sh
 docker run -v `pwd`:/project --rm pio-i2s ./docker-compile.sh
@@ -176,9 +176,9 @@ docker run -v `pwd`:/project --rm pio-i2s ./docker-compile.sh
 docker run -v `pwd`:/project -it --rm pio-i2s
 ```
 
-### Caveats
+### Build Directories
 
-The Docker and local builds share the same CMake build directory, but aren't compatible. Make sure to clean before switching between them.
+Native code is built in `build/`. The Docker build uses `build-docker/` The clean script will delete both directories.
 
 ## Testing
 

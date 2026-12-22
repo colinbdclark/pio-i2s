@@ -32,14 +32,14 @@ void PicoI2S_verifyPIOClockDivision(float frequencyRatio) {
     float integral;
     float fractional = modff(frequencyRatio, &integral);
 
-    // The library supports clock ratios less than 256.
     if (integral > 255.0f) {
         panic("PIO clock ratio %f is too large.",
             frequencyRatio);
     }
 
-    // The PIO divider stores 8 fractional bits, so a ratio is
-    // representable only if its fractional part is a multiple of 1/256.
+    // The PIO divider stores 8 fractional bits.
+    // A ratio can only be represented if its fractional
+    // part is a multiple of 1/256.
     float scaled = fractional * 256.0f;
     float scaledIntegral;
     float remainder = modff(scaled, &scaledIntegral);
@@ -100,13 +100,14 @@ void PioI2S_initDataChannel(struct PioI2S* self) {
 
     dma_channel_configure(self->dataChannel, &config,
         &self->config->pio->txf[self->sm],
-        NULL, // The read address is set by the control channel.
+        NULL, // Read address is set by the control channel.
         self->stereoBlockSize, false);
 }
 
 void PioI2S_initDMAIRQ(struct PioI2S* self) {
-    // A newly claimed channel can carry a stale completion flag from earlier use.
-    // Clear it so enabling the IRQ cannot fire spuriously.
+    // Clear the channel's completion flag in case it is still
+    // holding state from previous use.
+    // This ensures that the IRQ won't fire spuriously when enabled.
     dma_irqn_acknowledge_channel(self->dmaIRQIdx, self->dataChannel);
     dma_irqn_set_channel_enabled(self->dmaIRQIdx, self->dataChannel, true);
     irq_set_exclusive_handler(self->config->dmaIRQ, self->dmaHandler);
