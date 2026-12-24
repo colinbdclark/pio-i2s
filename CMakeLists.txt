@@ -1,10 +1,10 @@
 cmake_minimum_required(VERSION 3.12...3.30)
 
-# SDK setup must precede project() and only run for the standalone build.
-# PROJECT_IS_TOP_LEVEL is not set until project(), so compare source dirs here.
 if(CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_SOURCE_DIR)
-    set(PICO_PLATFORM rp2350)
-    set(PICO_BOARD pico2_w)
+    if(NOT PICO_BOARD AND NOT PICO_PLATFORM
+            AND NOT DEFINED ENV{PICO_BOARD} AND NOT DEFINED ENV{PICO_PLATFORM})
+        set(PICO_BOARD pico2_w)
+    endif()
 
     if(NOT CMAKE_BUILD_TYPE)
         set(CMAKE_BUILD_TYPE Debug CACHE STRING "Build type" FORCE)
